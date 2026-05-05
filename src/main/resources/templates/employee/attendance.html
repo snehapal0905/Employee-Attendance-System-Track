@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Attendance — AttendPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="app-wrapper">
+    <aside class="sidebar">
+        <a class="sidebar-logo" th:href="@{/employee/dashboard}"><div class="logo-icon">A</div><span class="logo-text">Attend<span>Pro</span></span></a>
+        <nav class="sidebar-nav">
+            <a th:href="@{/employee/dashboard}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+            <a th:href="@{/employee/attendance}" class="active"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>My Attendance</a>
+            <a th:href="@{/employee/leaves}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Leave</a>
+            <a th:href="@{/logout}" style="color:var(--danger)!important" onclick="return confirm('Log out?')"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg>Logout</a>
+        </nav>
+    </aside>
+    <div class="main-content">
+        <header class="topbar">
+            <div style="font-size:15px;font-weight:700">My Attendance</div>
+        </header>
+        <main class="page-content">
+            <div class="page-header">
+                <h1>Attendance History</h1>
+                <p th:text="${employee.fullName}">Name</p>
+            </div>
+            <div class="filter-row">
+                <form th:action="@{/employee/attendance}" method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                    <label style="font-size:13px;font-weight:600">From:</label>
+                    <input type="date" name="start" class="form-control" th:value="${startDate}" style="width:auto">
+                    <label style="font-size:13px;font-weight:600">To:</label>
+                    <input type="date" name="end" class="form-control" th:value="${endDate}" style="width:auto">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </form>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h2>Records (<span th:text="${#lists.size(attendances)}">0</span>)</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Date</th><th>Day</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="a : ${attendances}">
+                                <td th:text="${a.date}">Date</td>
+                                <td class="text-muted" th:text="${a.date.dayOfWeek.toString().substring(0,3)}">Mon</td>
+                                <td th:text="${a.checkInTime != null ? #temporals.format(a.checkInTime,'HH:mm') : '-'}">--</td>
+                                <td th:text="${a.checkOutTime != null ? #temporals.format(a.checkOutTime,'HH:mm') : '-'}">--</td>
+                                <td th:text="${a.workingHoursFormatted}">0h</td>
+                                <td>
+                                    <span th:switch="${a.status.name()}">
+                                        <span th:case="'PRESENT'" class="badge badge-present">Present</span>
+                                        <span th:case="'LATE'" class="badge badge-late">Late</span>
+                                        <span th:case="'ABSENT'" class="badge badge-absent">Absent</span>
+                                        <span th:case="'ON_LEAVE'" class="badge badge-leave">On Leave</span>
+                                        <span th:case="*" class="badge badge-leave" th:text="${a.status}">-</span>
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(attendances)}">
+                                <td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted)">No records in this date range</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

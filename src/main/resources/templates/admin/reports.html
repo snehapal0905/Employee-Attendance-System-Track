@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Reports — AttendPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="app-wrapper">
+    <aside class="sidebar">
+        <a class="sidebar-logo" th:href="@{/admin/dashboard}"><div class="logo-icon">A</div><span class="logo-text">Attend<span>Pro</span></span></a>
+        <nav class="sidebar-nav">
+            <a th:href="@{/admin/dashboard}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+            <a th:href="@{/admin/attendance}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Attendance</a>
+            <a th:href="@{/admin/employees}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Employees</a>
+            <a th:href="@{/admin/reports}" class="active"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Reports</a>
+            <a th:href="@{/logout}" style="color:var(--danger)!important" onclick="return confirm('Log out?')"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg>Logout</a>
+        </nav>
+    </aside>
+    <div class="main-content">
+        <header class="topbar">
+            <div style="font-size:15px;font-weight:700">Reports & Exports</div>
+        </header>
+        <main class="page-content">
+            <div class="page-header">
+                <h1>Reports</h1>
+                <p>Generate and download attendance reports</p>
+            </div>
+
+            <div class="grid-2">
+                <!-- PDF REPORT -->
+                <div class="card" style="border-top:4px solid var(--danger)">
+                    <div class="card-body" style="text-align:center;padding:40px">
+                        <div style="width:64px;height:64px;background:#FEF2F2;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px">📄</div>
+                        <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">PDF Report</h3>
+                        <p class="text-muted" style="margin-bottom:24px;font-size:13.5px">Generate a formatted PDF attendance report with color-coded status indicators</p>
+                        <form id="pdfForm">
+                            <div class="form-row" style="margin-bottom:16px">
+                                <div class="form-group" style="margin-bottom:0">
+                                    <label class="form-label">From Date</label>
+                                    <input type="date" id="pdfStart" class="form-control" th:value="${today.withDayOfMonth(1)}">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0">
+                                    <label class="form-label">To Date</label>
+                                    <input type="date" id="pdfEnd" class="form-control" th:value="${today}">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-danger btn-lg w-full" style="justify-content:center"
+                                    onclick="downloadReport('pdf')">
+                                📥 Download PDF
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- EXCEL REPORT -->
+                <div class="card" style="border-top:4px solid var(--success)">
+                    <div class="card-body" style="text-align:center;padding:40px">
+                        <div style="width:64px;height:64px;background:#F0FDF4;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px">📊</div>
+                        <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Excel Report</h3>
+                        <p class="text-muted" style="margin-bottom:24px;font-size:13.5px">Export attendance data to Excel for further analysis and processing</p>
+                        <div class="form-row" style="margin-bottom:16px">
+                            <div class="form-group" style="margin-bottom:0">
+                                <label class="form-label">From Date</label>
+                                <input type="date" id="excelStart" class="form-control" th:value="${today.withDayOfMonth(1)}">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0">
+                                <label class="form-label">To Date</label>
+                                <input type="date" id="excelEnd" class="form-control" th:value="${today}">
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-success btn-lg w-full" style="justify-content:center"
+                                onclick="downloadReport('excel')">
+                            📥 Download Excel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUICK REPORTS -->
+            <div class="card" style="margin-top:20px">
+                <div class="card-header">
+                    <h2>Quick Reports</h2>
+                </div>
+                <div class="card-body">
+                    <div style="display:flex;gap:12px;flex-wrap:wrap">
+                        <a th:href="@{/admin/reports/pdf(start=${today}, end=${today})}" class="btn btn-outline">Today's PDF</a>
+                        <a th:href="@{/admin/reports/excel(start=${today}, end=${today})}" class="btn btn-outline">Today's Excel</a>
+                        <a th:href="@{/admin/reports/pdf(start=${today.withDayOfMonth(1)}, end=${today})}" class="btn btn-outline">This Month PDF</a>
+                        <a th:href="@{/admin/reports/excel(start=${today.withDayOfMonth(1)}, end=${today})}" class="btn btn-outline">This Month Excel</a>
+                        <a th:href="@{/admin/attendance}" class="btn btn-secondary">View Attendance</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+<script>
+function downloadReport(type) {
+    const start = document.getElementById(type + 'Start').value;
+    const end = document.getElementById(type + 'End').value;
+    if (!start || !end) { alert('Please select dates'); return; }
+    window.location.href = `/admin/reports/${type}?start=${start}&end=${end}`;
+}
+</script>
+</body>
+</html>

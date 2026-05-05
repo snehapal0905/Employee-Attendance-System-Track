@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Leave Management — AttendPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="app-wrapper">
+    <aside class="sidebar">
+        <a class="sidebar-logo" th:href="@{/admin/dashboard}"><div class="logo-icon">A</div><span class="logo-text">Attend<span>Pro</span></span></a>
+        <nav class="sidebar-nav">
+            <a th:href="@{/admin/dashboard}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+            <a th:href="@{/admin/attendance}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Attendance</a>
+            <a th:href="@{/admin/employees}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Employees</a>
+            <a th:href="@{/admin/leaves}" class="active"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Leave Requests</a>
+            <a th:href="@{/logout}" style="color:var(--danger)!important" onclick="return confirm('Log out?')"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg>Logout</a>
+        </nav>
+    </aside>
+    <div class="main-content">
+        <header class="topbar">
+            <div style="font-size:15px;font-weight:700">Leave Management</div>
+        </header>
+        <main class="page-content">
+            <div class="page-header">
+                <h1>Leave Requests</h1>
+                <p>Review and manage employee leave applications</p>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <!-- PENDING LEAVES FIRST -->
+            <div class="card" style="margin-bottom:20px" th:if="${!#lists.isEmpty(pendingLeaves)}">
+                <div class="card-header" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7)">
+                    <h2 style="color:#D97706">⏳ Pending Requests (<span th:text="${#lists.size(pendingLeaves)}">0</span>)</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Leave Type</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Days</th>
+                                <th>Reason</th>
+                                <th>Applied On</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="leave : ${pendingLeaves}">
+                                <td>
+                                    <div style="font-weight:600" th:text="${leave.employee.fullName}">Name</div>
+                                    <div class="text-muted text-sm" th:text="${leave.employee.department}">Dept</div>
+                                </td>
+                                <td><span class="badge badge-pending" th:text="${leave.leaveType.toString().replace('_',' ')}">Type</span></td>
+                                <td th:text="${leave.startDate}">Start</td>
+                                <td th:text="${leave.endDate}">End</td>
+                                <td><strong th:text="${leave.days}">1</strong></td>
+                                <td class="text-muted" th:text="${leave.reason ?: '-'}">Reason</td>
+                                <td class="text-muted text-sm" th:text="${#temporals.format(leave.appliedOn, 'dd/MM HH:mm')}">Date</td>
+                                <td>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                                        <form th:action="@{/admin/leaves/{id}/approve(id=${leave.id})}" method="post" style="display:inline">
+                                            <input type="hidden" name="remarks" value="Approved by admin">
+                                            <button type="submit" class="btn btn-sm btn-success">✓ Approve</button>
+                                        </form>
+                                        <form th:action="@{/admin/leaves/{id}/reject(id=${leave.id})}" method="post" style="display:inline">
+                                            <input type="hidden" name="remarks" value="Rejected by admin">
+                                            <button type="submit" class="btn btn-sm btn-danger">✕ Reject</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ALL LEAVES -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>All Leave Applications (<span th:text="${#lists.size(leaves)}">0</span>)</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Leave Type</th>
+                                <th>Period</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                                <th>Applied On</th>
+                                <th>Admin Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="leave : ${leaves}">
+                                <td>
+                                    <div style="font-weight:600" th:text="${leave.employee.fullName}">Name</div>
+                                    <div class="text-muted text-sm" th:text="${leave.employee.employeeCode}">Code</div>
+                                </td>
+                                <td th:text="${leave.leaveType.toString().replace('_',' ')}">Type</td>
+                                <td class="text-sm" th:text="${leave.startDate + ' → ' + leave.endDate}">Period</td>
+                                <td th:text="${leave.days}">1</td>
+                                <td>
+                                    <span th:switch="${leave.status.name()}">
+                                        <span th:case="'PENDING'" class="badge badge-pending">Pending</span>
+                                        <span th:case="'APPROVED'" class="badge badge-approved">Approved</span>
+                                        <span th:case="'REJECTED'" class="badge badge-rejected">Rejected</span>
+                                    </span>
+                                </td>
+                                <td class="text-muted text-sm" th:text="${#temporals.format(leave.appliedOn, 'dd/MM/yyyy')}">Date</td>
+                                <td class="text-muted text-sm" th:text="${leave.adminRemarks ?: '-'}">Remarks</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(leaves)}">
+                                <td colspan="7" style="text-align:center;padding:48px;color:var(--text-muted)">No leave applications yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

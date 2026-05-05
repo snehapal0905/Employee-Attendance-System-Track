@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile — AttendPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="app-wrapper">
+    <aside class="sidebar">
+        <a class="sidebar-logo" th:href="@{/employee/dashboard}"><div class="logo-icon">A</div><span class="logo-text">Attend<span>Pro</span></span></a>
+        <nav class="sidebar-nav">
+            <a th:href="@{/employee/dashboard}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+            <a th:href="@{/employee/attendance}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>My Attendance</a>
+            <a th:href="@{/employee/leaves}"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Leave</a>
+            <a th:href="@{/employee/profile}" class="active"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>My Profile</a>
+            <a th:href="@{/logout}" style="color:var(--danger)!important" onclick="return confirm('Log out?')"><svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg>Logout</a>
+        </nav>
+    </aside>
+    <div class="main-content">
+        <header class="topbar"><div style="font-size:15px;font-weight:700">My Profile</div></header>
+        <main class="page-content">
+            <div class="page-header">
+                <h1>My Profile</h1>
+                <p>Your personal information</p>
+            </div>
+
+            <div class="grid-2-1">
+                <div class="card">
+                    <div style="background:linear-gradient(135deg,#1E3A5F,#0F172A);padding:40px;text-align:center;border-radius:12px 12px 0 0">
+                        <div class="employee-avatar" style="width:80px;height:80px;font-size:30px;margin:0 auto 16px;border:3px solid rgba(255,255,255,0.2)"
+                             th:text="${#strings.substring(employee.firstName,0,1) + #strings.substring(employee.lastName,0,1)}">EE</div>
+                        <h2 style="color:white;font-size:20px;font-weight:800;margin-bottom:4px" th:text="${employee.fullName}">Name</h2>
+                        <p style="color:rgba(255,255,255,0.6);font-size:14px" th:text="${employee.designation}">Designation</p>
+                        <div style="margin-top:16px">
+                            <span style="background:var(--primary);color:white;padding:4px 14px;border-radius:20px;font-size:12.5px;font-weight:600" th:text="${employee.employeeCode}">EMP001</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:16px">Personal Details</h3>
+                        <div style="display:flex;flex-direction:column;gap:14px">
+                            <div style="display:flex;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);font-size:14px">
+                                <span class="text-muted">Email</span><span style="font-weight:600" th:text="${employee.email}">-</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);font-size:14px">
+                                <span class="text-muted">Phone</span><span style="font-weight:600" th:text="${employee.phone ?: 'Not provided'}">-</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);font-size:14px">
+                                <span class="text-muted">Department</span><span style="font-weight:600" th:text="${employee.department}">-</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);font-size:14px">
+                                <span class="text-muted">Designation</span><span style="font-weight:600" th:text="${employee.designation}">-</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;font-size:14px">
+                                <span class="text-muted">Joining Date</span><span style="font-weight:600" th:text="${employee.joiningDate}">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h2>Quick Stats</h2></div>
+                    <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+                        <div style="background:var(--primary-light);border-radius:10px;padding:16px;text-align:center">
+                            <div style="font-size:28px;font-weight:800;color:var(--primary)" th:text="${employee.employeeCode}">EMP001</div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Employee Code</div>
+                        </div>
+                        <div class="alert alert-info" style="font-size:13px">
+                            👋 You've been with the team since <strong th:text="${employee.joiningDate}">-</strong>
+                        </div>
+                        <a th:href="@{/employee/attendance}" class="btn btn-outline w-full" style="justify-content:center">View Attendance History</a>
+                        <a th:href="@{/employee/leaves}" class="btn btn-primary w-full" style="justify-content:center">Apply for Leave</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
