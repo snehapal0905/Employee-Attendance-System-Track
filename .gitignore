@@ -1,0 +1,20 @@
+# Maven build output
+/target/
+
+# Eclipse / IntelliJ / VS Code
+*.iml
+*.classpath
+*.project
+/.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Application artifacts
+*.jar
+*.war
+
+# OS files
+.DS_Store
+Thumbs.db
